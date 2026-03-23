@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Nexo Links — Organizador visual</title>
+<meta name="theme-color" content="#07111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nexo Links">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07111f;--bg-2:#0d1628;--panel:#111b30;--panel-2:#16233c;--panel-3:#1b2d4b;
+  --border:#253654;--border-2:#36507a;--text:#edf3ff;--muted:#98abcf;--muted-2:#60759d;
+  --accent:#5dd4ff;--accent-soft:rgba(93,212,255,.14);--green:#79f2a2;--amber:#ffbe63;
+  --red:#ff7f98;--violet:#7c8cff;--shadow:0 18px 40px rgba(2,8,23,.34);--shadow-2:0 32px 80px rgba(2,8,23,.52);
+  --r-sm:10px;--r-md:18px;--r-lg:28px;--sidebar:270px;--font:'Sora',sans-serif;--mono:'Space Mono',monospace;
+}
+html,body{
+  height:100%;overflow:hidden;background:
+  radial-gradient(circle at top left, rgba(93,212,255,.10), transparent 28%),
+  radial-gradient(circle at top right, rgba(255,190,99,.10), transparent 24%),
+  linear-gradient(180deg, #081120 0%, #07111f 100%);
+  color:var(--text);font-family:var(--font)
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:32px 32px;
+  mask-image:radial-gradient(circle at center, rgba(0,0,0,.9), transparent 78%);
+}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:999px}
+
+.app{display:flex;height:100vh;overflow:hidden;position:relative}
+.sidebar{
+  width:var(--sidebar);min-width:var(--sidebar);display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg, rgba(17,27,48,.92), rgba(10,19,34,.96));
+  border-right:1px solid rgba(255,255,255,.06);backdrop-filter:blur(18px);
+  transition:width .28s,min-width .28s,transform .28s;
+}
+.sidebar.collapsed{width:92px;min-width:92px}
+.sidebar.collapsed .sb-brand-copy,
+.sidebar.collapsed .sb-add span,
+.sidebar.collapsed .sb-search-wrap,
+.sidebar.collapsed .sb-lbl,
+.sidebar.collapsed .sb-item-text,
+.sidebar.collapsed .sb-item-count,
+.sidebar.collapsed .sb-coll-name,
+.sidebar.collapsed .sb-coll-add span,
+.sidebar.collapsed .sb-bottom-btn span{display:none}
+.sidebar.collapsed .sb-brand{justify-content:center}
+.sidebar.collapsed .sb-item,
+.sidebar.collapsed .sb-coll-add,
+.sidebar.collapsed .sb-bottom-btn{justify-content:center}
+.sidebar.collapsed .sb-item.active::before{left:50%;top:auto;bottom:6px;width:28px;height:3px;transform:translateX(-50%);border-radius:999px}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+.sb-brand{display:flex;align-items:center;gap:14px;padding:22px 18px 14px}
+.sb-logo{
+  width:46px;height:46px;border-radius:15px;display:grid;place-items:center;flex-shrink:0;
+  background:linear-gradient(135deg, rgba(93,212,255,.24), rgba(124,140,255,.2));
+  border:1px solid rgba(93,212,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 14px 28px rgba(4,14,28,.38)
+}
+.sb-logo svg{width:26px;height:26px}
+.sb-name{font-size:18px;font-weight:800;letter-spacing:-.03em}
+.sb-name em{font-style:normal;color:var(--accent)}
+.sb-sub{margin-top:2px;font-size:11px;font-family:var(--mono);color:var(--muted-2);letter-spacing:.04em;text-transform:uppercase}
+
+.sb-add{
+  margin:0 14px 14px;padding:12px 14px;border:none;border-radius:15px;cursor:pointer;
+  background:linear-gradient(135deg, var(--accent), #9ae8ff);color:#081120;font-family:var(--font);font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 16px 24px rgba(93,212,255,.18);transition:transform .16s,filter .16s
+}
+.sb-add:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.sb-add:active{transform:scale(.98)}
+
+.sb-search-wrap{padding:0 14px 12px}
+.sb-search{
+  display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:14px;cursor:text;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);transition:border-color .18s,background .18s
+}
+.sb-search:focus-within{border-color:rgba(93,212,255,.32);background:rgba(93,212,255,.05)}
+.sb-search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:12px}
+.sb-search input::placeholder{color:var(--muted-2)}
+
+.sb-section{flex:1;overflow-y:auto;padding:0 10px 12px}
+.sb-lbl{
+  padding:12px 8px 6px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted-2);font-family:var(--mono)
+}
+.sb-item,.sb-coll-add{
+  display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:14px;cursor:pointer;position:relative;
+  color:var(--muted);transition:background .15s,color .15s,transform .15s;margin-bottom:3px
+}
+.sb-item:hover,.sb-coll-add:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.sb-item.active{background:linear-gradient(135deg, rgba(93,212,255,.14), rgba(124,140,255,.10));color:var(--text)}
+.sb-item.active::before{
+  content:'';position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:999px;
+  background:linear-gradient(180deg, var(--accent), #9ae8ff)
+}
+.sb-item-ico{
+  width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;
+  background:rgba(255,255,255,.05);font-size:15px;border:1px solid rgba(255,255,255,.04)
+}
+.sb-item-text{font-size:13px;font-weight:600;letter-spacing:-.01em}
+.sb-item-count{margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--muted-2)}
+.sb-coll-dot{width:10px;height:10px;border-radius:999px;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.sb-coll-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+
+.sb-bottom{
+  padding:14px;border-top:1px solid rgba(255,255,255,.06);display:grid;grid-template-columns:repeat(3,1fr);gap:8px
+}
+.sb-bottom-btn{
+  padding:11px;border-radius:13px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);
+  color:var(--muted);font-family:var(--mono);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:border-color .15s,color .15s,background .15s
+}
+.sb-bottom-btn:hover{color:var(--text);border-color:rgba(93,212,255,.24);background:rgba(93,212,255,.05)}
+
+.topbar{
+  display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06);
+  background:rgba(9,18,34,.72);backdrop-filter:blur(18px);flex-shrink:0
+}
+.tb-menu,.icon-btn,.dp-close,.modal-close{
+  display:grid;place-items:center;border:none;cursor:pointer;transition:background .15s,color .15s,transform .15s
+}
+.tb-menu{
+  width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.04);color:var(--muted)
+}
+.tb-menu:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.topbar-title{font-size:18px;font-weight:800;letter-spacing:-.03em;flex:1}
+.topbar-title span{font-size:12px;font-family:var(--mono);font-weight:400;color:var(--muted);margin-left:8px}
+.tb-actions{display:flex;align-items:center;gap:8px}
+.tb-btn{
+  border:1px solid rgba(255,255,255,.06);border-radius:13px;padding:10px 14px;background:rgba(255,255,255,.03);
+  color:var(--muted);font-family:var(--mono);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;
+  transition:border-color .15s,color .15s,background .15s
+}
+.tb-btn:hover{color:var(--text);border-color:rgba(93,212,255,.22);background:rgba(93,212,255,.05)}
+.tb-btn.accent{
+  background:linear-gradient(135deg, var(--accent), #9ae8ff);border-color:transparent;color:#081120;font-weight:700;box-shadow:0 12px 24px rgba(93,212,255,.18)
+}
+.tb-btn.accent:hover{filter:brightness(1.04)}
+.view-sw{
+  display:flex;padding:4px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)
+}
+.vsw-btn{
+  width:34px;height:34px;border:none;border-radius:10px;background:none;color:var(--muted);cursor:pointer;font-size:14px;transition:background .15s,color .15s
+}
+.vsw-btn.active{background:rgba(93,212,255,.14);color:var(--accent)}
+
+.filters{
+  display:flex;gap:8px;padding:12px 20px;border-bottom:1px solid rgba(255,255,255,.06);
+  overflow-x:auto;flex-shrink:0;align-items:center;background:rgba(10,18,32,.5)
+}
+.filters::-webkit-scrollbar{display:none}
+.chip,.sort-select{
+  border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);color:var(--muted);
+  font-family:var(--mono);font-size:11px;border-radius:999px;transition:border-color .15s,color .15s,background .15s
+}
+.chip{
+  padding:7px 12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px
+}
+.chip:hover{color:var(--text);border-color:rgba(93,212,255,.18)}
+.chip.active{background:rgba(93,212,255,.12);border-color:rgba(93,212,255,.32);color:var(--accent)}
+.filters-sep{width:1px;height:24px;background:rgba(255,255,255,.07);flex-shrink:0}
+.sort-select{padding:7px 12px;outline:none;appearance:none;cursor:pointer;margin-left:auto}
+.sort-select:focus{border-color:rgba(93,212,255,.32)}
+
+.content{flex:1;overflow-y:auto;padding:20px}
+
+.dashboard{display:grid;gap:16px;margin-bottom:18px}
+.hero-card{
+  position:relative;overflow:hidden;border-radius:28px;padding:26px;background:
+  radial-gradient(circle at top right, rgba(93,212,255,.18), transparent 34%),
+  linear-gradient(135deg, rgba(17,27,48,.96), rgba(12,22,40,.96));
+  border:1px solid rgba(255,255,255,.07);box-shadow:var(--shadow)
+}
+.hero-card::after{
+  content:'';position:absolute;inset:auto -70px -90px auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle, rgba(124,140,255,.22), transparent 65%)
+}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,.95fr);gap:20px;position:relative;z-index:1}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;
+  background:rgba(93,212,255,.10);border:1px solid rgba(93,212,255,.18);font-family:var(--mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.1em
+}
+.hero-copy h1{margin-top:14px;font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.05em;line-height:1.05}
+.hero-copy p{margin-top:12px;max-width:640px;font-size:14px;line-height:1.75;color:var(--muted)}
+.hero-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-family:var(--mono);font-size:11px;color:var(--muted)
+}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.metric-card{
+  text-align:left;padding:16px 16px 18px;border-radius:22px;border:1px solid rgba(255,255,255,.07);
+  background:rgba(255,255,255,.04);cursor:pointer;color:var(--text);transition:transform .16s,border-color .16s,background .16s;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)
+}
+.metric-card:hover{transform:translateY(-2px);border-color:rgba(93,212,255,.24);background:rgba(93,212,255,.06)}
+.metric-card.active{border-color:rgba(93,212,255,.32);background:linear-gradient(135deg, rgba(93,212,255,.14), rgba(124,140,255,.10))}
+.metric-kicker{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.metric-card strong{display:block;margin-top:10px;font-size:28px;letter-spacing:-.05em}
+.metric-sub{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+
+.collection-rail{
+  display:flex;gap:12px;overflow-x:auto;padding-bottom:2px
+}
+.collection-rail::-webkit-scrollbar{display:none}
+.collection-card{
+  min-width:210px;padding:16px 18px;border-radius:22px;cursor:pointer;position:relative;overflow:hidden;
+  background:linear-gradient(180deg, rgba(17,27,48,.92), rgba(13,23,41,.92));
+  border:1px solid rgba(255,255,255,.06);transition:border-color .15s,transform .15s,background .15s
+}
+.collection-card:hover{transform:translateY(-2px);border-color:rgba(93,212,255,.18)}
+.collection-card.active{border-color:rgba(93,212,255,.30);background:linear-gradient(180deg, rgba(18,33,57,.98), rgba(10,21,39,.96))}
+.collection-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--collection-color, var(--accent))}
+.collection-card strong{display:block;font-size:15px;letter-spacing:-.03em}
+.collection-meta{display:flex;align-items:center;gap:8px;margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+.links-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.links-list{display:flex;flex-direction:column;gap:10px}
+.link-card,.link-row{
+  position:relative;overflow:hidden;background:linear-gradient(180deg, rgba(17,27,48,.92), rgba(13,23,41,.92));
+  border:1px solid rgba(255,255,255,.06);box-shadow:var(--shadow);transition:transform .18s,border-color .18s,box-shadow .18s
+}
+.link-card:hover,.link-row:hover{transform:translateY(-2px);border-color:rgba(93,212,255,.18);box-shadow:0 26px 48px rgba(2,8,23,.36)}
+.link-card{border-radius:24px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;cursor:pointer}
+.link-card::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--card-accent, var(--accent))
+}
+.link-card.archived,.link-row.archived{opacity:.72}
+.card-head,.row-head{display:flex;align-items:flex-start;gap:12px}
+.favicon-shell{
+  width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.05);display:grid;place-items:center;overflow:hidden;flex-shrink:0;
+  border:1px solid rgba(255,255,255,.06)
+}
+.favicon-shell img{width:100%;height:100%;object-fit:cover}
+.card-head-copy,.row-body{flex:1;min-width:0}
+.domain-line{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--muted)
+}
+.domain-pill{
+  max-width:180px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.status-badge,.collection-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-family:var(--mono);font-size:10px;border:1px solid transparent
+}
+.status-badge.is-unread{color:var(--amber);background:rgba(255,190,99,.11);border-color:rgba(255,190,99,.16)}
+.status-badge.is-read{color:var(--green);background:rgba(121,242,162,.11);border-color:rgba(121,242,162,.14)}
+.status-badge.is-archived{color:var(--muted);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.06)}
+.collection-badge{color:var(--muted);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.06)}
+.collection-badge i{width:8px;height:8px;border-radius:999px;display:inline-block}
+.icon-btn{
+  width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.04);color:var(--muted);flex-shrink:0
+}
+.icon-btn:hover,.dp-close:hover,.modal-close:hover{background:rgba(255,255,255,.09);color:var(--text)}
+.icon-btn.is-fav{color:var(--amber);background:rgba(255,190,99,.12)}
+.lc-title,.lr-title{font-size:16px;font-weight:700;letter-spacing:-.03em;line-height:1.35}
+.lc-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lc-desc,.lr-desc{font-size:12px;line-height:1.75;color:var(--muted);font-family:var(--mono)}
+.lc-desc.is-empty,.lr-desc.is-empty{color:var(--muted-2)}
+.lc-tags,.lr-tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag-pill{
+  display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.05);font-family:var(--mono);font-size:10px;color:var(--muted)
+}
+.card-footer,.row-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lc-date,.lr-date{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted-2)}
+.card-actions,.row-actions{display:flex;gap:6px;margin-left:auto}
+.action-open{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:12px;border:none;cursor:pointer;
+  background:rgba(93,212,255,.12);color:var(--accent);font-family:var(--mono);font-size:11px;font-weight:700;
+  transition:background .15s,color .15s,transform .15s;text-decoration:none
+}
+.action-open:hover{background:rgba(93,212,255,.18);color:#b9f2ff;transform:translateY(-1px)}
+.action-mini{
+  width:32px;height:32px;border-radius:11px;border:none;background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;transition:background .15s,color .15s
+}
+.action-mini.is-fav{color:var(--amber);background:rgba(255,190,99,.12)}
+.action-mini:hover{background:rgba(255,255,255,.10);color:var(--text)}
+.action-mini.danger:hover{background:rgba(255,127,152,.12);color:var(--red)}
+
+.link-row{
+  border-radius:22px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;cursor:pointer
+}
+.link-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--card-accent, var(--accent))}
+.row-head{align-items:center}
+.row-stack{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.row-side{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:10px}
+
+.empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:54px 20px;border-radius:26px;
+  background:linear-gradient(180deg, rgba(17,27,48,.88), rgba(13,23,41,.86));border:1px solid rgba(255,255,255,.06);text-align:center
+}
+.empty-icon{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;background:rgba(93,212,255,.08);border:1px solid rgba(93,212,255,.16);font-size:30px}
+.empty-title{font-size:18px;font-weight:700;letter-spacing:-.03em}
+.empty-sub{max-width:380px;font-size:13px;line-height:1.8;color:var(--muted);font-family:var(--mono)}
+.empty-btn{margin-top:6px;padding:11px 18px;border:none;border-radius:14px;background:linear-gradient(135deg, var(--accent), #9ae8ff);color:#081120;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer}
+
+.detail-panel{
+  position:fixed;right:0;top:0;bottom:0;width:400px;z-index:600;transform:translateX(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg, rgba(12,22,40,.98), rgba(9,17,30,.99));border-left:1px solid rgba(255,255,255,.06);backdrop-filter:blur(18px)
+}
+.detail-panel.show{transform:none}
+.dp-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+.dp-favicon{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.05);display:grid;place-items:center;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.dp-favicon img{width:100%;height:100%;object-fit:cover}
+.dp-domain{flex:1;font-family:var(--mono);font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-close{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.04);color:var(--muted)}
+.dp-body{flex:1;overflow-y:auto;padding:18px}
+.dp-title-input{
+  width:100%;padding:0 0 10px;background:none;border:none;outline:none;color:var(--text);
+  font-size:24px;font-weight:800;line-height:1.2;letter-spacing:-.05em;font-family:var(--font)
+}
+.dp-title-input::placeholder{color:var(--muted-2)}
+.dp-url{display:block;margin-bottom:18px;color:var(--accent);font-family:var(--mono);font-size:11px;text-decoration:none;word-break:break-all}
+.dp-url:hover{text-decoration:underline}
+.dp-helper{margin-top:-8px;margin-bottom:16px;font-family:var(--mono);font-size:11px;color:var(--muted-2);line-height:1.7}
+.dp-section{margin-bottom:16px}
+.dp-lbl,.fg label{
+  display:block;margin-bottom:7px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)
+}
+.dp-notes,.fi,.import-textarea,.dp-coll-select,.sort-select{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);color:var(--text)
+}
+.dp-notes{
+  min-height:140px;padding:12px 14px;border-radius:15px;outline:none;font-size:13px;line-height:1.75;font-family:var(--mono);resize:vertical
+}
+.dp-notes:focus,.fi:focus,.import-textarea:focus,.dp-coll-select:focus,.dp-title-input:focus{border-color:rgba(93,212,255,.28);outline:none}
+.dp-tags-input{
+  display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-radius:15px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06);cursor:text
+}
+.dp-tags-input:focus-within{border-color:rgba(93,212,255,.28)}
+.dp-tag-item{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.06);
+  font-family:var(--mono);font-size:11px;color:var(--text)
+}
+.dp-tag-del{border:none;background:none;color:var(--muted);cursor:pointer}
+.dp-tag-del:hover{color:var(--red)}
+.dp-tag-input{flex:1;min-width:100px;background:none;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:11px}
+.dp-status-row{display:flex;gap:8px}
+.dp-status-btn{
+  flex:1;padding:10px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);
+  color:var(--muted);font-family:var(--mono);font-size:11px;cursor:pointer;transition:border-color .15s,background .15s,color .15s
+}
+.dp-status-btn:hover{border-color:rgba(93,212,255,.20);color:var(--text)}
+.dp-status-btn.active-unread{border-color:rgba(255,190,99,.18);background:rgba(255,190,99,.10);color:var(--amber)}
+.dp-status-btn.active-read{border-color:rgba(121,242,162,.16);background:rgba(121,242,162,.10);color:var(--green)}
+.dp-status-btn.active-archived{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:var(--muted)}
+.dp-coll-select,.fi,.import-textarea{
+  padding:11px 13px;border-radius:15px;font-family:var(--mono);font-size:13px;transition:border-color .18s,background .18s
+}
+.fi::placeholder,.import-textarea::placeholder{color:var(--muted-2)}
+textarea.fi,.import-textarea{min-height:92px;resize:vertical;line-height:1.7}
+.tag-suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag-sug{
+  padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.04);
+  color:var(--muted);font-family:var(--mono);font-size:10px;cursor:pointer;transition:border-color .15s,color .15s
+}
+.tag-sug:hover{border-color:rgba(93,212,255,.24);color:var(--text)}
+.dp-footer,.fa{display:flex;gap:10px}
+.dp-footer{padding:14px 18px;border-top:1px solid rgba(255,255,255,.06)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:14px;border:none;cursor:pointer;
+  font-family:var(--font);font-size:13px;font-weight:700;transition:transform .15s,filter .15s,background .15s,color .15s,border-color .15s
+}
+.btn:hover{transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);color:var(--muted)}
+.btn-ghost:hover{color:var(--text);border-color:rgba(93,212,255,.18)}
+.btn-ghost.is-active{color:var(--amber);border-color:rgba(255,190,99,.18);background:rgba(255,190,99,.08)}
+.btn-accent{background:linear-gradient(135deg, var(--accent), #9ae8ff);color:#081120}
+.btn-danger{background:rgba(255,127,152,.08);border:1px solid rgba(255,127,152,.14);color:var(--red)}
+
+.overlay{
+  position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:rgba(3,8,18,.76);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .22s
+}
+.overlay.show{opacity:1;pointer-events:all}
+.modal{
+  width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:24px;border-radius:26px;
+  background:linear-gradient(180deg, rgba(18,31,53,.96), rgba(10,20,36,.98));
+  border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow-2);transform:translateY(12px) scale(.98);transition:transform .22s
+}
+.overlay.show .modal{transform:none}
+.modal-title{
+  display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:800;letter-spacing:-.03em;margin-bottom:18px
+}
+.modal-close{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.04);color:var(--muted)}
+.fg{margin-bottom:14px}
+.fr{display:flex;gap:10px}
+.fr .fg{flex:1}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border-radius:999px;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .15s}
+.swatch.sel{transform:scale(1.1);border-color:#fff}
+.coll-icon{
+  width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.04);
+  border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .15s
+}
+.coll-icon:hover{background:rgba(255,255,255,.08)}
+.coll-icon.sel{border-color:rgba(93,212,255,.28);background:rgba(93,212,255,.10);transform:translateY(-1px)}
+.import-note{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:12px}
+.backup-box{
+  padding:14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);margin-bottom:12px
+}
+.backup-box p{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.75}
+.backup-file{
+  width:100%;padding:11px 13px;border-radius:15px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);
+  color:var(--muted);font-family:var(--mono);font-size:12px
+}
+
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);padding:11px 18px;border-radius:999px;
+  background:rgba(17,27,48,.94);border:1px solid rgba(255,255,255,.08);color:var(--text);font-family:var(--mono);font-size:12px;
+  box-shadow:var(--shadow-2);opacity:0;transition:transform .24s,opacity .24s;z-index:1200;pointer-events:none
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.sb-overlay{position:fixed;inset:0;background:rgba(3,8,18,.6);display:none;z-index:550}
+.sb-overlay.show{display:block}
+
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr}
+  .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  :root{--sidebar:0px}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:560;width:270px;transform:translateX(-100%)}
+  .sidebar.open{transform:none;min-width:270px}
+  .content{padding:16px}
+  .filters,.topbar{padding-left:16px;padding-right:16px}
+  .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detail-panel{width:100%;left:0}
+  .tb-actions .tb-btn:not(.accent){display:none}
+}
+@media (max-width:560px){
+  .topbar{align-items:flex-start}
+  .topbar-title{font-size:16px;line-height:1.35}
+  .links-grid{grid-template-columns:1fr}
+  .link-row{grid-template-columns:1fr;gap:12px}
+  .row-side{align-items:flex-start}
+  .fr{flex-direction:column}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.anim{animation:fadeUp .22s ease forwards}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sb-overlay" id="sbOverlay" onclick="closeSb()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M17 20L32 12L47 20V38L32 46L17 38V20Z" stroke="#5dd4ff" stroke-width="3"/>
+          <path d="M17 20L32 28L47 20" stroke="#9ae8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 28V46" stroke="#9ae8ff" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="17" cy="20" r="4.5" fill="#ffbe63"/>
+          <circle cx="32" cy="12" r="4.5" fill="#5dd4ff"/>
+          <circle cx="47" cy="20" r="4.5" fill="#7c8cff"/>
+        </svg>
+      </div>
+      <div class="sb-brand-copy">
+        <div class="sb-name">Nexo <em>Links</em></div>
+        <div class="sb-sub">organizador visual</div>
+      </div>
+    </div>
+
+    <button class="sb-add" onclick="openAdd()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Nuevo enlace</span>
+    </button>
+
+    <div class="sb-search-wrap">
+      <div class="sb-search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--muted-2)" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="Buscar por título, dominio o etiqueta..." id="searchInput" oninput="onSearch(this.value)">
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-lbl">Vistas</div>
+      <div class="sb-item active" id="nav-all" onclick="setView('all')"><span class="sb-item-ico">∞</span><span class="sb-item-text">Todos</span><span class="sb-item-count" id="cnt-all">0</span></div>
+      <div class="sb-item" id="nav-unread" onclick="setView('unread')"><span class="sb-item-ico">✦</span><span class="sb-item-text">Sin leer</span><span class="sb-item-count" id="cnt-unread">0</span></div>
+      <div class="sb-item" id="nav-favorites" onclick="setView('favorites')"><span class="sb-item-ico">★</span><span class="sb-item-text">Favoritos</span><span class="sb-item-count" id="cnt-fav">0</span></div>
+      <div class="sb-item" id="nav-archived" onclick="setView('archived')"><span class="sb-item-ico">◌</span><span class="sb-item-text">Archivados</span><span class="sb-item-count" id="cnt-arch">0</span></div>
+
+      <div class="sb-lbl" style="margin-top:8px">Colecciones</div>
+      <div id="collList"></div>
+      <div class="sb-coll-add" onclick="openNewColl()">
+        <span class="sb-item-ico">＋</span>
+        <span>Nueva colección</span>
+      </div>
+    </div>
+
+    <div class="sb-bottom">
+      <button class="sb-bottom-btn" onclick="openImport()"><span>↑ Importar</span></button>
+      <button class="sb-bottom-btn" onclick="exportLinks()"><span>↓ Exportar</span></button>
+      <button class="sb-bottom-btn" onclick="openBackup()"><span>⎙ Backup</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="tb-menu" onclick="toggleSb()" aria-label="Alternar barra lateral">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title" id="topbarTitle">Todos <span id="topbarCount"></span></div>
+      <div class="tb-actions">
+        <button class="tb-btn" onclick="resetFilters()">Limpiar filtros</button>
+        <div class="view-sw">
+          <button class="vsw-btn active" id="vswGrid" onclick="setDisplayMode('grid')" title="Vista de tarjetas">⊞</button>
+          <button class="vsw-btn" id="vswList" onclick="setDisplayMode('list')" title="Vista de lista">≣</button>
+        </div>
+        <button class="tb-btn accent" onclick="openAdd()">+ Enlace</button>
+      </div>
+    </div>
+
+    <div class="filters" id="filtersBar"></div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="detail-panel" id="detailPanel">
+  <div class="dp-head">
+    <div class="dp-favicon" id="dpFavicon">🔗</div>
+    <div class="dp-domain" id="dpDomain"></div>
+    <button class="dp-close" onclick="closeDetail()">✕</button>
+  </div>
+  <div class="dp-body">
+    <input class="dp-title-input" id="dpTitle" placeholder="Sin título" oninput="saveLinkFieldDebounced('title', this.value)">
+    <a class="dp-url" id="dpUrl" target="_blank" rel="noopener"></a>
+    <div class="dp-helper">La URL de arriba y el botón de abajo abren el enlace original. Aquí también puedes editar la descripción y las notas.</div>
+
+    <div class="dp-section">
+      <div class="dp-lbl">Estado</div>
+      <div class="dp-status-row">
+        <button class="dp-status-btn" id="dpsUnread" onclick="setLinkStatus('unread')">✦ Pendiente</button>
+        <button class="dp-status-btn" id="dpsRead" onclick="setLinkStatus('read')">✓ Revisado</button>
+        <button class="dp-status-btn" id="dpsArchived" onclick="setLinkStatus('archived')">◌ Archivado</button>
+      </div>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-lbl">Colección</div>
+      <select class="dp-coll-select" id="dpColl" onchange="saveLinkField('collectionId', this.value)"></select>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-lbl">Etiquetas</div>
+      <div class="dp-tags-input" id="dpTagsWrap" onclick="focusTagInput()"></div>
+      <div class="tag-suggestions" id="tagSuggestions"></div>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-lbl">Descripción</div>
+      <textarea class="fi" id="dpDesc" placeholder="Resumen corto para reconocer el enlace de un vistazo" oninput="saveLinkFieldDebounced('desc', this.value)"></textarea>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-lbl">Notas</div>
+      <textarea class="dp-notes" id="dpNotes" placeholder="Añadir contexto, resumen o recordatorio..." oninput="saveLinkFieldDebounced('notes', this.value)"></textarea>
+    </div>
+
+    <div class="dp-section">
+      <div class="dp-lbl">Guardado el</div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted)" id="dpDate"></div>
+    </div>
+  </div>
+  <div class="dp-footer">
+    <button class="btn btn-ghost" id="dpFavBtn" style="flex:1" onclick="toggleFavorite(state.currentLinkId)">★ Favorito</button>
+    <a class="btn btn-accent" id="dpOpenBtn" target="_blank" rel="noopener" style="flex:1;text-decoration:none">Abrir enlace</a>
+    <button class="btn btn-danger" onclick="deleteCurrentLink()">Eliminar</button>
+  </div>
+</div>
+
+<div class="overlay" id="ovAdd" onclick="if(event.target===this) closeOv('ovAdd')">
+  <div class="modal">
+    <div class="modal-title">Guardar enlace<button class="modal-close" onclick="closeOv('ovAdd')">✕</button></div>
+    <div class="fg">
+      <label>URL *</label>
+      <input class="fi" id="addUrl" placeholder="https://..." type="url" oninput="renderTagSuggestions('addTagSugs', 'addTags')">
+    </div>
+    <div class="fg">
+      <label>Título</label>
+      <input class="fi" id="addTitle" placeholder="Si lo dejas vacío, usaremos el dominio">
+    </div>
+    <div class="fg">
+      <label>Descripción breve</label>
+      <textarea class="fi" id="addDesc" placeholder="Qué te interesa recordar de este enlace"></textarea>
+    </div>
+    <div class="fr">
+      <div class="fg">
+        <label>Colección</label>
+        <select class="fi" id="addColl" style="appearance:none;cursor:pointer"></select>
+      </div>
+      <div class="fg">
+        <label>Estado</label>
+        <select class="fi" id="addStatus" style="appearance:none;cursor:pointer">
+          <option value="unread">Pendiente</option>
+          <option value="read">Revisado</option>
+          <option value="archived">Archivado</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Etiquetas</label>
+      <input class="fi" id="addTags" placeholder="trabajo, tutorial, inspiración...">
+      <div class="tag-suggestions" id="addTagSugs"></div>
+    </div>
+    <div class="fa">
+      <button class="btn btn-ghost" onclick="closeOv('ovAdd')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveNewLink()">Guardar enlace</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovEdit" onclick="if(event.target===this) closeDetail()">
+  <div class="modal">
+    <div class="modal-title">Editar enlace<button class="modal-close" onclick="closeDetail()">✕</button></div>
+    <div class="fg">
+      <label>URL</label>
+      <input class="fi" id="editUrl" type="url" placeholder="https://...">
+    </div>
+    <div class="fg">
+      <label>Título</label>
+      <input class="fi" id="editTitle" placeholder="Título del enlace">
+    </div>
+    <div class="fg">
+      <label>Descripción</label>
+      <textarea class="fi" id="editDesc" placeholder="Resumen corto para reconocer el enlace"></textarea>
+    </div>
+    <div class="fg">
+      <label>Notas</label>
+      <textarea class="fi" id="editNotes" placeholder="Notas privadas, contexto o recordatorios"></textarea>
+    </div>
+    <div class="fr">
+      <div class="fg">
+        <label>Colección</label>
+        <select class="fi" id="editColl" style="appearance:none;cursor:pointer"></select>
+      </div>
+      <div class="fg">
+        <label>Estado</label>
+        <select class="fi" id="editStatus" style="appearance:none;cursor:pointer">
+          <option value="unread">Pendiente</option>
+          <option value="read">Revisado</option>
+          <option value="archived">Archivado</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Etiquetas</label>
+      <input class="fi" id="editTags" placeholder="trabajo, tutorial, inspiración...">
+    </div>
+    <div class="fg">
+      <label style="display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:0;text-transform:none;color:var(--text);font-family:var(--font)">
+        <input id="editFavorite" type="checkbox" style="accent-color:#5dd4ff;transform:scale(1.1)">
+        Marcar como favorito
+      </label>
+    </div>
+    <div class="fa">
+      <button class="btn btn-danger" onclick="deleteCurrentLink()">Eliminar</button>
+      <a class="btn btn-ghost" id="editOpenBtn" target="_blank" rel="noopener" style="text-decoration:none">Abrir enlace</a>
+      <button class="btn btn-accent" onclick="saveEditedLink()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovNewColl" onclick="if(event.target===this) closeOv('ovNewColl')">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-title">Nueva colección<button class="modal-close" onclick="closeOv('ovNewColl')">✕</button></div>
+    <div class="fg">
+      <label>Nombre</label>
+      <input class="fi" id="ncName" placeholder="Ej: IA, Recursos, Clientes...">
+    </div>
+    <div class="fg">
+      <label>Icono</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="ncIcons"></div>
+    </div>
+    <div class="fg">
+      <label>Color</label>
+      <div class="swatches" id="ncColors"></div>
+    </div>
+    <div class="fa">
+      <button class="btn btn-ghost" onclick="closeOv('ovNewColl')">Cancelar</button>
+      <button class="btn btn-accent" onclick="saveNewColl()">Crear colección</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovImport" onclick="if(event.target===this) closeOv('ovImport')">
+  <div class="modal">
+    <div class="modal-title">Importar enlaces<button class="modal-close" onclick="closeOv('ovImport')">✕</button></div>
+    <p class="import-note">Pega una URL por línea o usa CSV con este formato: <code style="background:rgba(255,255,255,.06);padding:2px 6px;border-radius:6px">url,título,etiquetas</code>. Si pegas un JSON de copia, la app lo detectará.</p>
+    <textarea class="import-textarea" id="importText" placeholder="https://ejemplo.com&#10;https://otro.com, Guía útil, trabajo,referencia"></textarea>
+    <div class="fa" style="margin-top:14px">
+      <button class="btn btn-ghost" onclick="closeOv('ovImport')">Cancelar</button>
+      <button class="btn btn-accent" onclick="doImport()">Importar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovBackup" onclick="if(event.target===this) closeOv('ovBackup')">
+  <div class="modal">
+    <div class="modal-title">Copia de seguridad<button class="modal-close" onclick="closeOv('ovBackup')">✕</button></div>
+    <div class="backup-box">
+      <p>Descarga una copia completa en JSON con enlaces, colecciones y preferencias. Sirve para restaurar tu biblioteca tal como estaba.</p>
+      <div class="fa" style="margin-top:12px">
+        <button class="btn btn-accent" onclick="downloadBackup()">Descargar copia</button>
+      </div>
+    </div>
+    <div class="backup-box">
+      <p>También puedes restaurar una copia anterior. Esto reemplaza el contenido actual de la app.</p>
+      <div class="fg" style="margin-top:12px">
+        <label>Archivo de copia</label>
+        <input class="backup-file" id="backupFile" type="file" accept="application/json,.json">
+      </div>
+      <div class="fg">
+        <label>O pega aquí el JSON</label>
+        <textarea class="import-textarea" id="backupText" placeholder='{"links":[],"collections":[]}'></textarea>
+      </div>
+      <div class="fa">
+        <button class="btn btn-ghost" onclick="closeOv('ovBackup')">Cancelar</button>
+        <button class="btn btn-ghost" onclick="removeInvalidLinks()">Borrar inválidos</button>
+        <button class="btn btn-danger" onclick="clearLibrary()">Vaciar enlaces</button>
+        <button class="btn btn-accent" onclick="restoreBackup()">Restaurar copia</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const APP = {
+  name: 'Nexo Links',
+  storage: {
+    links: 'nexo_links_links_v1',
+    collections: 'nexo_links_collections_v1',
+    prefs: 'nexo_links_prefs_v1'
+  },
+  legacy: {
+    links: 'vault_links',
+    collections: 'vault_colls'
+  }
+};
+
+const COLORS = ['#5dd4ff','#ffbe63','#79f2a2','#7c8cff','#ff7f98','#22c55e','#f97316','#38bdf8','#e879f9','#94a3b8'];
+const COLL_ICONS = ['🧠','📚','💼','✨','🎯','🎨','⚙️','🚀','📝','🧩','🛠️','🏠','📌','💡','🔍','🎬','📷','🌍','🧪','🧭'];
+const DEFAULT_COLLECTIONS = [
+  {name:'Trabajo',icon:'💼',color:'#5dd4ff'},
+  {name:'Aprendizaje',icon:'📚',color:'#ffbe63'},
+  {name:'Ideas',icon:'💡',color:'#7c8cff'}
+];
+
+const state = {
+  links: [],
+  collections: [],
+  currentView: 'all',
+  currentCollId: null,
+  currentLinkId: null,
+  displayMode: 'grid',
+  filterTag: null,
+  sortBy: 'newest',
+  searchQ: '',
+  selectedCollColor: COLORS[0],
+  selectedCollIcon: COLL_ICONS[0],
+  noteDebounce: null
+};
+
+function safeParse(raw, fallback){
+  if(!raw) return fallback;
+  try{ return JSON.parse(raw); }catch(e){ return fallback; }
+}
+
+function save(){
+  try{
+    localStorage.setItem(APP.storage.links, JSON.stringify(state.links));
+    localStorage.setItem(APP.storage.collections, JSON.stringify(state.collections));
+    localStorage.setItem(APP.storage.prefs, JSON.stringify({
+      displayMode: state.displayMode,
+      sortBy: state.sortBy
+    }));
+  }catch(e){}
+}
+
+function load(){
+  const storedLinks = localStorage.getItem(APP.storage.links);
+  const storedCollections = localStorage.getItem(APP.storage.collections);
+  const prefs = safeParse(localStorage.getItem(APP.storage.prefs), {});
+
+  if(storedLinks || storedCollections){
+    state.links = safeParse(storedLinks, []);
+    state.collections = safeParse(storedCollections, []);
+  } else {
+    const legacyLinks = safeParse(localStorage.getItem(APP.legacy.links), []);
+    const legacyCollections = safeParse(localStorage.getItem(APP.legacy.collections), []);
+    state.links = Array.isArray(legacyLinks) ? legacyLinks : [];
+    state.collections = Array.isArray(legacyCollections) ? legacyCollections : [];
+    if(state.links.length || state.collections.length) save();
+  }
+
+  state.displayMode = prefs.displayMode === 'list' ? 'list' : 'grid';
+  state.sortBy = ['newest','oldest','alpha','domain'].includes(prefs.sortBy) ? prefs.sortBy : 'newest';
+}
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function esc(value){ const d=document.createElement('div'); d.textContent=value || ''; return d.innerHTML; }
+function jsq(value){ return JSON.stringify(String(value ?? '')); }
+function normalizeUrl(url){
+  const raw = String(url || '').trim();
+  if(!raw) return '';
+  if(/^(https?:\/\/|mailto:|tel:)/i.test(raw)) return raw;
+  if(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) return raw;
+  return 'https://' + raw.replace(/^\/+/, '');
+}
+function isProbablyImportUrl(url){
+  const href = normalizeUrl(url);
+  if(!href) return false;
+  try{
+    const parsed = new URL(href);
+    if(parsed.protocol === 'mailto:' || parsed.protocol === 'tel:') return true;
+    return parsed.hostname.includes('.') || parsed.hostname === 'localhost';
+  }catch(e){
+    return false;
+  }
+}
+function domain(url){
+  const href = normalizeUrl(url);
+  try{ return new URL(href).hostname.replace(/^www\./,''); }catch(e){ return url || ''; }
+}
+function faviconUrl(url){
+  const href = normalizeUrl(url);
+  try{ return 'https://www.google.com/s2/favicons?domain=' + new URL(href).hostname + '&sz=128'; }catch(e){ return null; }
+}
+function getLink(id){ return state.links.find(link => link.id === id); }
+function getColl(id){ return state.collections.find(coll => coll.id === id); }
+function allTags(){
+  const tags = new Set();
+  state.links.forEach(link => (link.tags || []).forEach(tag => tags.add(tag)));
+  return [...tags].sort((a,b) => a.localeCompare(b, 'es'));
+}
+function plain(html){
+  const d = document.createElement('div');
+  d.innerHTML = String(html || '').replace(/\n/g, '<br>');
+  return (d.textContent || '').replace(/\s+/g, ' ').trim();
+}
+function relTime(ts){
+  const diff = (Date.now() - ts) / 1000;
+  if(diff < 60) return 'ahora';
+  if(diff < 3600) return Math.floor(diff / 60) + 'm';
+  if(diff < 86400) return Math.floor(diff / 3600) + 'h';
+  if(diff < 2592000) return Math.floor(diff / 86400) + 'd';
+  return new Date(ts).toLocaleDateString('es-ES', {day:'numeric', month:'short'});
+}
+function fullDate(ts){
+  return new Date(ts).toLocaleDateString('es-ES', {day:'numeric', month:'long', year:'numeric'});
+}
+function showToast(msg, ms=2500){
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), ms);
+}
+function normalizeStoredLinks(){
+  let changed = false;
+  state.links = state.links.map(link => {
+    const normalized = normalizeUrl(link.url);
+    const notes = plain(link.notes || '');
+    if((normalized && normalized !== link.url) || notes !== (link.notes || '')){
+      changed = true;
+      return {...link, url: normalized, notes};
+    }
+    return link;
+  });
+  if(changed) save();
+}
+function importParsedLinks(items){
+  let count = 0;
+  items.forEach(item => {
+    const rawUrl = typeof item === 'string' ? item : item?.url;
+    if(!isProbablyImportUrl(rawUrl)) return;
+    const url = normalizeUrl(rawUrl);
+    state.links.unshift({
+      id: uid(),
+      url,
+      title: (typeof item === 'object' ? item.title : '') || domain(url),
+      desc: typeof item === 'object' ? (item.desc || '') : '',
+      tags: Array.isArray(item?.tags) ? item.tags.filter(Boolean) : [],
+      collectionId: typeof item === 'object' ? (item.collectionId || null) : null,
+      status: typeof item === 'object' ? (item.status || 'unread') : 'unread',
+      favorite: typeof item === 'object' ? !!item.favorite : false,
+      notes: typeof item === 'object' ? plain(item.notes || '') : '',
+      createdAt: typeof item === 'object' && item.createdAt ? item.createdAt : Date.now()
+    });
+    count++;
+  });
+  return count;
+}
+function statusMeta(status){
+  if(status === 'read') return {label:'Revisado', icon:'✓', cls:'is-read'};
+  if(status === 'archived') return {label:'Archivado', icon:'◌', cls:'is-archived'};
+  return {label:'Pendiente', icon:'✦', cls:'is-unread'};
+}
+function summaryFor(link){
+  const desc = (link.desc || '').trim();
+  const notes = plain(link.notes);
+  if(desc) return {text:desc, empty:false};
+  if(notes) return {text:notes, empty:false};
+  return {text:'Añade una nota o una descripción para recordar por qué guardaste este enlace.', empty:true};
+}
+function pluralize(n, word){
+  return n + ' ' + word + (n === 1 ? '' : 's');
+}
+
+function renderSidebar(){
+  document.getElementById('cnt-all').textContent = state.links.length || '';
+  document.getElementById('cnt-unread').textContent = state.links.filter(link => link.status === 'unread').length || '';
+  document.getElementById('cnt-fav').textContent = state.links.filter(link => link.favorite).length || '';
+  document.getElementById('cnt-arch').textContent = state.links.filter(link => link.status === 'archived').length || '';
+
+  const collList = document.getElementById('collList');
+  collList.innerHTML = state.collections.map(coll => {
+    const count = state.links.filter(link => link.collectionId === coll.id).length;
+    const active = state.currentView === 'collection' && state.currentCollId === coll.id;
+    return '<div class="sb-item ' + (active ? 'active' : '') + '" onclick="setCollView(' + jsq(coll.id) + ')">' +
+      '<span class="sb-coll-dot" style="background:' + esc(coll.color) + '"></span>' +
+      '<span class="sb-coll-name">' + esc(coll.icon) + ' ' + esc(coll.name) + '</span>' +
+      '<span class="sb-item-count">' + (count || '') + '</span>' +
+    '</div>';
+  }).join('');
+
+  ['all','unread','favorites','archived'].forEach(view => {
+    document.getElementById('nav-' + view)?.classList.toggle('active', state.currentView === view);
+  });
+}
+
+function toggleSb(){
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sbOverlay');
+  if(window.innerWidth <= 760){
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  } else {
+    sidebar.classList.toggle('collapsed');
+  }
+}
+
+function closeSb(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbOverlay').classList.remove('show');
+}
+
+function resetFilters(){
+  state.filterTag = null;
+  state.searchQ = '';
+  document.getElementById('searchInput').value = '';
+  renderFilters();
+  renderContent();
+}
+
+function setView(view){
+  state.currentView = view;
+  state.currentCollId = null;
+  state.filterTag = null;
+  state.searchQ = '';
+  document.getElementById('searchInput').value = '';
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  closeSb();
+}
+
+function setCollView(id){
+  state.currentView = 'collection';
+  state.currentCollId = id;
+  state.filterTag = null;
+  state.searchQ = '';
+  document.getElementById('searchInput').value = '';
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  closeSb();
+}
+
+function setDisplayMode(mode){
+  state.displayMode = mode === 'list' ? 'list' : 'grid';
+  document.getElementById('vswGrid').classList.toggle('active', state.displayMode === 'grid');
+  document.getElementById('vswList').classList.toggle('active', state.displayMode === 'list');
+  save();
+  renderContent();
+}
+
+function onSearch(query){
+  state.searchQ = query;
+  renderFilters();
+  renderContent();
+}
+
+function setTagFilter(tag){
+  state.filterTag = tag;
+  renderFilters();
+  renderContent();
+}
+
+function setSortBy(sort){
+  state.sortBy = sort;
+  save();
+  renderContent();
+}
+
+function renderFilters(){
+  const filtersBar = document.getElementById('filtersBar');
+  const tags = allTags();
+  let html = '';
+
+  if(tags.length){
+    html += '<div class="chip ' + (!state.filterTag ? 'active' : '') + '" onclick="setTagFilter(null)">Todas las etiquetas</div>';
+    tags.slice(0, 12).forEach(tag => {
+      html += '<div class="chip ' + (state.filterTag === tag ? 'active' : '') + '" onclick="setTagFilter(' + jsq(tag) + ')">' + esc(tag) + '</div>';
+    });
+  } else {
+    html += '<div class="chip active">Sin etiquetas todavía</div>';
+  }
+
+  if(state.filterTag || state.searchQ.trim()){
+    html += '<div class="filters-sep"></div>';
+    if(state.filterTag) html += '<div class="chip active">Etiqueta: ' + esc(state.filterTag) + '</div>';
+    if(state.searchQ.trim()) html += '<div class="chip active">Búsqueda: ' + esc(state.searchQ.trim()) + '</div>';
+  }
+
+  html += '<select class="sort-select" onchange="setSortBy(this.value)">' +
+    '<option value="newest"' + (state.sortBy === 'newest' ? ' selected' : '') + '>Más recientes</option>' +
+    '<option value="oldest"' + (state.sortBy === 'oldest' ? ' selected' : '') + '>Más antiguos</option>' +
+    '<option value="alpha"' + (state.sortBy === 'alpha' ? ' selected' : '') + '>A–Z</option>' +
+    '<option value="domain"' + (state.sortBy === 'domain' ? ' selected' : '') + '>Por dominio</option>' +
+  '</select>';
+
+  filtersBar.innerHTML = html;
+}
+
+function getFilteredLinks(){
+  let links = [...state.links];
+
+  if(state.currentView === 'unread') links = links.filter(link => link.status === 'unread');
+  else if(state.currentView === 'favorites') links = links.filter(link => link.favorite);
+  else if(state.currentView === 'archived') links = links.filter(link => link.status === 'archived');
+  else if(state.currentView === 'collection') links = links.filter(link => link.collectionId === state.currentCollId);
+
+  if(state.filterTag) links = links.filter(link => (link.tags || []).includes(state.filterTag));
+
+  if(state.searchQ.trim()){
+    const query = state.searchQ.trim().toLowerCase();
+    links = links.filter(link =>
+      (link.title || '').toLowerCase().includes(query) ||
+      (link.url || '').toLowerCase().includes(query) ||
+      (link.desc || '').toLowerCase().includes(query) ||
+      plain(link.notes).toLowerCase().includes(query) ||
+      (link.tags || []).some(tag => tag.toLowerCase().includes(query))
+    );
+  }
+
+  if(state.sortBy === 'newest') links.sort((a,b) => b.createdAt - a.createdAt);
+  else if(state.sortBy === 'oldest') links.sort((a,b) => a.createdAt - b.createdAt);
+  else if(state.sortBy === 'alpha') links.sort((a,b) => (a.title || '').localeCompare(b.title || '', 'es'));
+  else if(state.sortBy === 'domain') links.sort((a,b) => domain(a.url).localeCompare(domain(b.url), 'es'));
+
+  return links;
+}
+
+function currentViewMeta(links){
+  if(state.currentView === 'collection' && state.currentCollId){
+    const coll = getColl(state.currentCollId);
+    if(coll){
+      return {
+        title: coll.icon + ' ' + coll.name,
+        subtitle: 'Todo lo guardado dentro de esta colección, incluido lo archivado.'
+      };
+    }
+  }
+
+  const meta = {
+    all: {
+      title: 'Todos',
+      subtitle: 'Vista completa de tu biblioteca: enlaces activos y archivados en un solo sitio.'
+    },
+    unread: {
+      title: 'Sin leer',
+      subtitle: 'Recursos pendientes para revisar cuando vuelvas a tener un rato.'
+    },
+    favorites: {
+      title: 'Favoritos',
+      subtitle: 'Tus enlaces clave, los que quieres tener siempre a mano.'
+    },
+    archived: {
+      title: 'Archivados',
+      subtitle: 'Material antiguo o de referencia que no quieres perder, pero tampoco ver a diario.'
+    }
+  };
+
+  return meta[state.currentView] || {
+    title: 'Nexo Links',
+    subtitle: pluralize(links.length, 'enlace') + ' visibles.'
+  };
+}
+
+function metricCard(label, count, sub, view, active){
+  return '<button class="metric-card ' + (active ? 'active' : '') + '" onclick="setView(' + jsq(view) + ')">' +
+    '<span class="metric-kicker">' + esc(label) + '</span>' +
+    '<strong>' + count + '</strong>' +
+    '<span class="metric-sub">' + esc(sub) + '</span>' +
+  '</button>';
+}
+
+function collectionsRailHTML(){
+  if(!state.collections.length) return '';
+  return '<div class="collection-rail">' + state.collections.map(coll => {
+    const count = state.links.filter(link => link.collectionId === coll.id).length;
+    const active = state.currentView === 'collection' && state.currentCollId === coll.id;
+    return '<button class="collection-card ' + (active ? 'active' : '') + '" style="--collection-color:' + esc(coll.color) + '" onclick="setCollView(' + jsq(coll.id) + ')">' +
+      '<strong>' + esc(coll.icon) + ' ' + esc(coll.name) + '</strong>' +
+      '<div class="collection-meta"><span>' + pluralize(count, 'enlace') + '</span><span>•</span><span>' + (count ? 'Lista viva' : 'Vacía') + '</span></div>' +
+    '</button>';
+  }).join('') + '</div>';
+}
+
+function dashboardHTML(links){
+  const meta = currentViewMeta(links);
+  const heroPills = [];
+  if(state.searchQ.trim()) heroPills.push('<span class="hero-pill">Buscar: ' + esc(state.searchQ.trim()) + '</span>');
+  if(state.filterTag) heroPills.push('<span class="hero-pill">Etiqueta activa: ' + esc(state.filterTag) + '</span>');
+  if(state.currentView === 'all') heroPills.push('<span class="hero-pill">Incluye archivados</span>');
+  if(!heroPills.length) heroPills.push('<span class="hero-pill">Todo pensado para volver a encontrar cada enlace rápido</span>');
+
+  return '<div class="dashboard anim">' +
+    '<section class="hero-card">' +
+      '<div class="hero-grid">' +
+        '<div class="hero-copy">' +
+          '<span class="hero-eyebrow">Nexo Links</span>' +
+          '<h1>' + esc(meta.title) + '</h1>' +
+          '<p>' + esc(meta.subtitle) + '</p>' +
+          '<div class="hero-pills">' + heroPills.join('') + '</div>' +
+        '</div>' +
+        '<div class="metric-grid">' +
+          metricCard('Todos', state.links.length, 'Biblioteca completa', 'all', state.currentView === 'all') +
+          metricCard('Pendientes', state.links.filter(link => link.status === 'unread').length, 'Por revisar', 'unread', state.currentView === 'unread') +
+          metricCard('Favoritos', state.links.filter(link => link.favorite).length, 'Acceso rápido', 'favorites', state.currentView === 'favorites') +
+          metricCard('Archivados', state.links.filter(link => link.status === 'archived').length, 'Referencia', 'archived', state.currentView === 'archived') +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+    collectionsRailHTML() +
+  '</div>';
+}
+
+function emptyStateHTML(isNew){
+  return '<div class="empty anim">' +
+    '<div class="empty-icon">' + (isNew ? '🧭' : '🔎') + '</div>' +
+    '<div class="empty-title">' + (isNew ? 'Tu Nexo está vacío' : 'No hay resultados con ese filtro') + '</div>' +
+    '<div class="empty-sub">' + (isNew ? 'Guarda tu primer enlace y empieza a ordenar ideas, recursos y referencias en una biblioteca mucho más visual.' : 'Prueba cambiando la búsqueda, la etiqueta o vuelve a la vista Todos para revisar el conjunto completo.') + '</div>' +
+    (isNew ? '<button class="empty-btn" onclick="openAdd()">Guardar primer enlace</button>' : '') +
+  '</div>';
+}
+
+function faviconHTML(link){
+  const favicon = faviconUrl(link.url);
+  if(favicon){
+    return '<div class="favicon-shell"><img src="' + esc(favicon) + '" alt="" onerror="this.parentElement.textContent=\'🔗\'"></div>';
+  }
+  return '<div class="favicon-shell">🔗</div>';
+}
+
+function statusBadgeHTML(status){
+  const meta = statusMeta(status);
+  return '<span class="status-badge ' + meta.cls + '">' + meta.icon + ' ' + esc(meta.label) + '</span>';
+}
+
+function collectionBadgeHTML(coll){
+  if(!coll){
+    return '<span class="collection-badge">Sin colección</span>';
+  }
+  return '<span class="collection-badge"><i style="background:' + esc(coll.color) + '"></i>' + esc(coll.name) + '</span>';
+}
+
+function linkCardHTML(link){
+  const coll = getColl(link.collectionId);
+  const accent = coll?.color || 'var(--accent)';
+  const summary = summaryFor(link);
+  const tags = (link.tags || []).slice(0, 4);
+  const href = esc(normalizeUrl(link.url));
+
+  return '<article class="link-card ' + esc(link.status) + ' anim" style="--card-accent:' + esc(accent) + '" data-link-card data-link-id="' + esc(link.id) + '">' +
+    '<div class="card-head">' +
+      faviconHTML(link) +
+      '<div class="card-head-copy">' +
+        '<div class="domain-line"><span class="domain-pill">' + esc(domain(link.url)) + '</span>' + statusBadgeHTML(link.status) + '</div>' +
+      '</div>' +
+      '<button class="icon-btn ' + (link.favorite ? 'is-fav' : '') + '" data-action="favorite" data-link-id="' + esc(link.id) + '" title="Favorito">★</button>' +
+    '</div>' +
+    '<div class="lc-title">' + esc(link.title || link.url) + '</div>' +
+    '<div class="lc-desc ' + (summary.empty ? 'is-empty' : '') + '">' + esc(summary.text) + '</div>' +
+    (tags.length ? '<div class="lc-tags">' + tags.map(tag => '<span class="tag-pill">' + esc(tag) + '</span>').join('') + ((link.tags || []).length > 4 ? '<span class="tag-pill">+' + ((link.tags || []).length - 4) + '</span>' : '') + '</div>' : '') +
+    '<div class="card-footer">' +
+      '<a class="action-open" data-action="open" data-link-id="' + esc(link.id) + '" href="' + href + '" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a>' +
+      collectionBadgeHTML(coll) +
+      '<span class="lc-date">' + esc(relTime(link.createdAt)) + '</span>' +
+      '<div class="card-actions">' +
+        '<button class="action-mini" data-action="copy" data-link-id="' + esc(link.id) + '" title="Copiar URL">⧉</button>' +
+        '<button class="action-mini danger" data-action="delete" data-link-id="' + esc(link.id) + '" title="Eliminar">✕</button>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+function linkRowHTML(link){
+  const coll = getColl(link.collectionId);
+  const accent = coll?.color || 'var(--accent)';
+  const summary = summaryFor(link);
+  const tags = (link.tags || []).slice(0, 3);
+  const href = esc(normalizeUrl(link.url));
+
+  return '<article class="link-row ' + esc(link.status) + ' anim" style="--card-accent:' + esc(accent) + '" data-link-card data-link-id="' + esc(link.id) + '">' +
+    '<div class="row-head">' +
+      faviconHTML(link) +
+    '</div>' +
+    '<div class="row-body">' +
+      '<div class="row-stack">' + statusBadgeHTML(link.status) + collectionBadgeHTML(coll) + '<span class="domain-pill">' + esc(domain(link.url)) + '</span></div>' +
+      '<div class="lr-title">' + esc(link.title || link.url) + '</div>' +
+      '<div class="lr-desc ' + (summary.empty ? 'is-empty' : '') + '" style="margin-top:6px">' + esc(summary.text) + '</div>' +
+      (tags.length ? '<div class="lr-tags" style="margin-top:10px">' + tags.map(tag => '<span class="tag-pill">' + esc(tag) + '</span>').join('') + '</div>' : '') +
+    '</div>' +
+    '<div class="row-side">' +
+      '<div class="lr-date">' + esc(relTime(link.createdAt)) + '</div>' +
+      '<div class="row-actions">' +
+        '<a class="action-open" data-action="open" data-link-id="' + esc(link.id) + '" href="' + href + '" target="_blank" rel="noopener noreferrer">Abrir ↗</a>' +
+        '<button class="action-mini ' + (link.favorite ? 'is-fav' : '') + '" data-action="favorite" data-link-id="' + esc(link.id) + '" title="Favorito">★</button>' +
+        '<button class="action-mini" data-action="copy" data-link-id="' + esc(link.id) + '" title="Copiar URL">⧉</button>' +
+        '<button class="action-mini danger" data-action="delete" data-link-id="' + esc(link.id) + '" title="Eliminar">✕</button>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderContent(){
+  const links = getFilteredLinks();
+  const meta = currentViewMeta(links);
+  document.getElementById('topbarTitle').innerHTML = esc(meta.title) + ' <span id="topbarCount">' + pluralize(links.length, 'enlace') + '</span>';
+
+  const content = document.getElementById('content');
+  let html = dashboardHTML(links);
+
+  if(!links.length){
+    content.innerHTML = html + emptyStateHTML(state.links.length === 0);
+    return;
+  }
+
+  if(state.displayMode === 'grid'){
+    html += '<div class="links-grid">' + links.map(link => linkCardHTML(link)).join('') + '</div>';
+  } else {
+    html += '<div class="links-list">' + links.map(link => linkRowHTML(link)).join('') + '</div>';
+  }
+
+  content.innerHTML = html;
+}
+
+function bindContentEvents(){
+  const content = document.getElementById('content');
+  if(content.dataset.bound === 'yes') return;
+  content.dataset.bound = 'yes';
+
+  content.addEventListener('click', event => {
+    const actionEl = event.target.closest('[data-action]');
+    if(actionEl){
+      const id = actionEl.getAttribute('data-link-id');
+      const action = actionEl.getAttribute('data-action');
+      event.stopPropagation();
+      if(action === 'favorite') toggleFavorite(id);
+      else if(action === 'copy') copyLink(id);
+      else if(action === 'delete') deleteLink(id);
+      return;
+    }
+
+    const card = event.target.closest('[data-link-card]');
+    if(card){
+      openDetail(card.getAttribute('data-link-id'));
+    }
+  });
+}
+
+function openAdd(){
+  populateCollSelect('addColl');
+  document.getElementById('addUrl').value = '';
+  document.getElementById('addTitle').value = '';
+  document.getElementById('addDesc').value = '';
+  document.getElementById('addTags').value = '';
+  document.getElementById('addStatus').value = 'unread';
+  document.getElementById('addColl').value = state.currentView === 'collection' ? (state.currentCollId || '') : '';
+  renderTagSuggestions('addTagSugs', 'addTags');
+  openOv('ovAdd');
+  setTimeout(() => document.getElementById('addUrl').focus(), 180);
+}
+
+function saveNewLink(){
+  const url = normalizeUrl(document.getElementById('addUrl').value);
+  if(!url){
+    showToast('Introduce una URL válida');
+    return;
+  }
+  const tags = document.getElementById('addTags').value.split(',').map(tag => tag.trim()).filter(Boolean);
+  state.links.unshift({
+    id: uid(),
+    url,
+    title: document.getElementById('addTitle').value.trim() || domain(url),
+    desc: document.getElementById('addDesc').value.trim(),
+    tags,
+    collectionId: document.getElementById('addColl').value || null,
+    status: document.getElementById('addStatus').value,
+    favorite: false,
+    notes: '',
+    createdAt: Date.now()
+  });
+  save();
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  closeOv('ovAdd');
+  showToast('Enlace guardado en Nexo Links');
+}
+
+function toggleFavorite(id){
+  const link = getLink(id);
+  if(!link) return;
+  link.favorite = !link.favorite;
+  save();
+  renderSidebar();
+  renderContent();
+  if(state.currentLinkId === id) updateDetailFavBtn();
+  showToast(link.favorite ? 'Marcado como favorito' : 'Quitado de favoritos');
+}
+
+function deleteLink(id){
+  state.links = state.links.filter(link => link.id !== id);
+  save();
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  if(state.currentLinkId === id) closeDetail();
+  showToast('Enlace eliminado');
+}
+
+function deleteCurrentLink(){
+  if(!state.currentLinkId) return;
+  deleteLink(state.currentLinkId);
+  closeDetail();
+}
+
+function openLink(id){
+  const link = getLink(id);
+  if(!link) return;
+  const href = normalizeUrl(link.url);
+  if(!href){
+    showToast('La URL no es válida');
+    return;
+  }
+  const anchor = document.createElement('a');
+  anchor.href = href;
+  anchor.target = '_blank';
+  anchor.rel = 'noopener noreferrer';
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
+function copyLink(id){
+  const link = getLink(id);
+  if(!link) return;
+  navigator.clipboard?.writeText(normalizeUrl(link.url))
+    .then(() => showToast('URL copiada'))
+    .catch(() => showToast('No se pudo copiar la URL'));
+}
+
+function openDetail(id){
+  const link = getLink(id);
+  if(!link) return;
+  state.currentLinkId = id;
+  const href = normalizeUrl(link.url);
+  populateCollSelect('editColl');
+  document.getElementById('editUrl').value = href;
+  document.getElementById('editTitle').value = link.title || '';
+  document.getElementById('editDesc').value = link.desc || '';
+  document.getElementById('editNotes').value = plain(link.notes || '');
+  document.getElementById('editColl').value = link.collectionId || '';
+  document.getElementById('editStatus').value = link.status || 'unread';
+  document.getElementById('editTags').value = (link.tags || []).join(', ');
+  document.getElementById('editFavorite').checked = !!link.favorite;
+  document.getElementById('editOpenBtn').href = href;
+  openOv('ovEdit');
+}
+
+function saveEditedLink(){
+  const link = getLink(state.currentLinkId);
+  if(!link) return;
+  const url = normalizeUrl(document.getElementById('editUrl').value);
+  if(!url){
+    showToast('Introduce una URL válida');
+    return;
+  }
+  link.url = url;
+  link.title = document.getElementById('editTitle').value.trim() || domain(url);
+  link.desc = document.getElementById('editDesc').value.trim();
+  link.notes = document.getElementById('editNotes').value.trim();
+  link.collectionId = document.getElementById('editColl').value || null;
+  link.status = document.getElementById('editStatus').value;
+  link.tags = document.getElementById('editTags').value.split(',').map(tag => tag.trim()).filter(Boolean);
+  link.favorite = document.getElementById('editFavorite').checked;
+  save();
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  closeDetail();
+  showToast('Cambios guardados');
+}
+
+function updateStatusBtns(status){
+  ['unread','read','archived'].forEach(key => {
+    const button = document.getElementById('dps' + key.charAt(0).toUpperCase() + key.slice(1));
+    button.className = 'dp-status-btn' + (status === key ? ' active-' + key : '');
+  });
+}
+
+function updateDetailFavBtn(){
+  const link = getLink(state.currentLinkId);
+  const btn = document.getElementById('dpFavBtn');
+  if(!link || !btn) return;
+  btn.classList.toggle('is-active', !!link.favorite);
+  btn.innerHTML = link.favorite ? '★ Favorito' : '☆ Marcar favorito';
+}
+
+function setLinkStatus(status){
+  const link = getLink(state.currentLinkId);
+  if(!link) return;
+  link.status = status;
+  save();
+  updateStatusBtns(status);
+  renderSidebar();
+  renderContent();
+}
+
+function saveLinkField(field, value){
+  const link = getLink(state.currentLinkId);
+  if(!link) return;
+  link[field] = value;
+  save();
+  if(field !== 'notes') renderContent();
+  renderSidebar();
+}
+
+function saveLinkFieldDebounced(field, value){
+  clearTimeout(state.noteDebounce);
+  state.noteDebounce = setTimeout(() => saveLinkField(field, value), 600);
+}
+
+function closeDetail(){
+  document.getElementById('detailPanel').classList.remove('show');
+  closeOv('ovEdit');
+  state.currentLinkId = null;
+}
+
+function renderDetailTags(link){
+  const wrap = document.getElementById('dpTagsWrap');
+  wrap.innerHTML = (link.tags || []).map(tag =>
+    '<div class="dp-tag-item">' + esc(tag) + '<button class="dp-tag-del" onclick="removeDetailTag(' + jsq(tag) + ')">✕</button></div>'
+  ).join('') + '<input class="dp-tag-input" id="dpTagInput" placeholder="Añadir etiqueta..." onkeydown="handleTagInput(event)">';
+  renderTagSuggestions('tagSuggestions', 'dpTagInput');
+}
+
+function focusTagInput(){
+  document.getElementById('dpTagInput')?.focus();
+}
+
+function handleTagInput(event){
+  if(event.key !== 'Enter' && event.key !== ',') return;
+  event.preventDefault();
+  const tag = event.target.value.trim().replace(/,/g, '');
+  if(!tag) return;
+  const link = getLink(state.currentLinkId);
+  if(!link) return;
+  if(!link.tags) link.tags = [];
+  if(!link.tags.includes(tag)) link.tags.push(tag);
+  event.target.value = '';
+  save();
+  renderDetailTags(link);
+  renderFilters();
+  renderContent();
+}
+
+function removeDetailTag(tag){
+  const link = getLink(state.currentLinkId);
+  if(!link) return;
+  link.tags = (link.tags || []).filter(item => item !== tag);
+  save();
+  renderDetailTags(link);
+  renderFilters();
+  renderContent();
+}
+
+function addTagFromSug(tag, inputId){
+  const current = getLink(state.currentLinkId);
+  if(current && inputId === 'dpTagInput'){
+    if(!current.tags) current.tags = [];
+    if(!current.tags.includes(tag)) current.tags.push(tag);
+    save();
+    renderDetailTags(current);
+    renderFilters();
+    renderContent();
+    return;
+  }
+
+  const input = document.getElementById(inputId);
+  if(!input) return;
+  const parts = input.value.split(',').map(item => item.trim()).filter(Boolean);
+  if(!parts.includes(tag)) parts.push(tag);
+  input.value = parts.join(', ');
+}
+
+function renderTagSuggestions(containerId, inputId){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  container.innerHTML = allTags().slice(0, 8).map(tag =>
+    '<span class="tag-sug" onclick="addTagFromSug(' + jsq(tag) + ', ' + jsq(inputId) + ')">' + esc(tag) + '</span>'
+  ).join('');
+}
+
+function openNewColl(){
+  document.getElementById('ncName').value = '';
+  state.selectedCollColor = COLORS[0];
+  state.selectedCollIcon = COLL_ICONS[0];
+  document.getElementById('ncIcons').innerHTML = COLL_ICONS.map(icon =>
+    '<button class="coll-icon ' + (icon === state.selectedCollIcon ? 'sel' : '') + '" onclick="selectCollIcon(this, ' + jsq(icon) + ')">' + esc(icon) + '</button>'
+  ).join('');
+  document.getElementById('ncColors').innerHTML = COLORS.map(color =>
+    '<div class="swatch ' + (color === state.selectedCollColor ? 'sel' : '') + '" style="background:' + esc(color) + '" onclick="selectCollColor(this, ' + jsq(color) + ')"></div>'
+  ).join('');
+  openOv('ovNewColl');
+  setTimeout(() => document.getElementById('ncName').focus(), 180);
+}
+
+function selectCollIcon(el, icon){
+  state.selectedCollIcon = icon;
+  el.parentElement.querySelectorAll('.coll-icon').forEach(node => node.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function selectCollColor(el, color){
+  state.selectedCollColor = color;
+  el.parentElement.querySelectorAll('.swatch').forEach(node => node.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function saveNewColl(){
+  const name = document.getElementById('ncName').value.trim();
+  if(!name){
+    showToast('Ponle un nombre a la colección');
+    return;
+  }
+  state.collections.push({
+    id: uid(),
+    name,
+    icon: state.selectedCollIcon,
+    color: state.selectedCollColor,
+    createdAt: Date.now()
+  });
+  save();
+  renderSidebar();
+  renderContent();
+  closeOv('ovNewColl');
+  showToast('Colección creada');
+}
+
+function populateCollSelect(id){
+  const select = document.getElementById(id);
+  select.innerHTML = '<option value="">Sin colección</option>' + state.collections.map(coll =>
+    '<option value="' + esc(coll.id) + '">' + esc(coll.icon) + ' ' + esc(coll.name) + '</option>'
+  ).join('');
+}
+
+function openImport(){
+  document.getElementById('importText').value = '';
+  openOv('ovImport');
+}
+
+function doImport(){
+  const raw = document.getElementById('importText').value.trim();
+  if(!raw){
+    showToast('Pega al menos una URL');
+    return;
+  }
+  if(/^[\[{]/.test(raw)){
+    const data = safeParse(raw, null);
+    if(data?.links && Array.isArray(data.links) && Array.isArray(data.collections)){
+      closeOv('ovImport');
+      applyBackup(data);
+      return;
+    }
+    if(Array.isArray(data)){
+      const count = importParsedLinks(data);
+      save();
+      renderSidebar();
+      renderFilters();
+      renderContent();
+      closeOv('ovImport');
+      showToast(count ? ('Importados ' + pluralize(count, 'enlace')) : 'Ese JSON no contiene enlaces válidos');
+      return;
+    }
+    if(data?.links && Array.isArray(data.links)){
+      const count = importParsedLinks(data.links);
+      save();
+      renderSidebar();
+      renderFilters();
+      renderContent();
+      closeOv('ovImport');
+      showToast(count ? ('Importados ' + pluralize(count, 'enlace')) : 'Ese JSON no contiene enlaces válidos');
+      return;
+    }
+    showToast('Ese JSON no tiene un formato válido para importar');
+    return;
+  }
+
+  const lines = raw.split('\n').map(line => line.trim()).filter(Boolean);
+  let count = 0;
+
+  lines.forEach(line => {
+    const parts = line.split(',').map(part => part.trim());
+    if(!isProbablyImportUrl(parts[0])) return;
+    const url = normalizeUrl(parts[0]);
+    state.links.unshift({
+      id: uid(),
+      url,
+      title: parts[1] || domain(url),
+      desc: '',
+      tags: parts.slice(2).filter(Boolean),
+      collectionId: null,
+      status: 'unread',
+      favorite: false,
+      notes: '',
+      createdAt: Date.now()
+    });
+    count++;
+  });
+
+  save();
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  closeOv('ovImport');
+  showToast(count ? ('Importados ' + pluralize(count, 'enlace')) : 'No se encontró ninguna URL válida');
+}
+
+function openBackup(){
+  document.getElementById('backupFile').value = '';
+  document.getElementById('backupText').value = '';
+  openOv('ovBackup');
+}
+
+function downloadBackup(){
+  const backup = {
+    app: APP.name,
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    links: state.links,
+    collections: state.collections,
+    prefs: {
+      displayMode: state.displayMode,
+      sortBy: state.sortBy
+    }
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json;charset=utf-8'});
+  const anchor = document.createElement('a');
+  anchor.href = URL.createObjectURL(blob);
+  anchor.download = 'nexo-links-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  anchor.click();
+  URL.revokeObjectURL(anchor.href);
+  showToast('Copia de seguridad descargada');
+}
+
+function applyBackup(data){
+  if(!data || !Array.isArray(data.links) || !Array.isArray(data.collections)){
+    showToast('La copia no es válida');
+    return;
+  }
+  if(!confirm('Esto reemplazará todos los enlaces y colecciones actuales.')){
+    return;
+  }
+  state.links = data.links.map(link => ({...link, url: normalizeUrl(link.url)}));
+  state.collections = data.collections;
+  state.displayMode = data.prefs?.displayMode === 'list' ? 'list' : 'grid';
+  state.sortBy = ['newest','oldest','alpha','domain'].includes(data.prefs?.sortBy) ? data.prefs.sortBy : 'newest';
+  save();
+  closeDetail();
+  closeOv('ovBackup');
+  setDisplayMode(state.displayMode);
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  showToast('Copia restaurada');
+}
+
+function removeInvalidLinks(){
+  const before = state.links.length;
+  state.links = state.links.filter(link => isProbablyImportUrl(link.url));
+  const removed = before - state.links.length;
+  save();
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  showToast(removed ? ('Eliminados ' + pluralize(removed, 'enlace') + ' inválido' + (removed === 1 ? '' : 's')) : 'No había enlaces inválidos');
+}
+
+function clearLibrary(){
+  if(!confirm('Esto borrará todos los enlaces guardados.')){
+    return;
+  }
+  state.links = [];
+  save();
+  renderSidebar();
+  renderFilters();
+  renderContent();
+  closeDetail();
+  closeOv('ovBackup');
+  showToast('Biblioteca vaciada');
+}
+
+function restoreBackup(){
+  const pasted = document.getElementById('backupText').value.trim();
+  if(pasted){
+    applyBackup(safeParse(pasted, null));
+    return;
+  }
+  const file = document.getElementById('backupFile').files?.[0];
+  if(!file){
+    showToast('Selecciona un archivo o pega una copia');
+    return;
+  }
+  file.text()
+    .then(text => applyBackup(safeParse(text, null)))
+    .catch(() => showToast('No se pudo leer la copia'));
+}
+
+function exportLinks(){
+  const data = getFilteredLinks();
+  const lines = ['url,titulo,descripcion,etiquetas,coleccion,estado,favorito,fecha'];
+  data.forEach(link => {
+    const coll = getColl(link.collectionId);
+    lines.push([
+      link.url,
+      link.title,
+      link.desc,
+      (link.tags || []).join(';'),
+      coll?.name || '',
+      link.status,
+      link.favorite ? 'si' : 'no',
+      fullDate(link.createdAt)
+    ].map(value => '"' + String(value || '').replace(/"/g, '""') + '"').join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'nexo-links-' + new Date().toISOString().slice(0, 10) + '.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showToast('Exportados ' + pluralize(data.length, 'enlace'));
+}
+
+function openOv(id){ document.getElementById(id).classList.add('show'); }
+function closeOv(id){ document.getElementById(id).classList.remove('show'); }
+
+document.addEventListener('keydown', event => {
+  if(event.key !== 'Escape') return;
+  document.querySelectorAll('.overlay.show').forEach(overlay => overlay.classList.remove('show'));
+  closeDetail();
+  closeSb();
+});
+
+function initDefaults(){
+  if(state.collections.length) return;
+  state.collections = DEFAULT_COLLECTIONS.map(item => ({
+    id: uid(),
+    name: item.name,
+    icon: item.icon,
+    color: item.color,
+    createdAt: Date.now()
+  }));
+  save();
+}
+
+function init(){
+  load();
+  normalizeStoredLinks();
+  initDefaults();
+  bindContentEvents();
+  setDisplayMode(state.displayMode);
+  renderSidebar();
+  renderFilters();
+  renderContent();
+}
+
+init();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
